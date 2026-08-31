@@ -1,6 +1,9 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TeleportService = game:GetService("TeleportService")
+local Lighting = game:GetService("Lighting")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -61,9 +64,17 @@ local commands = {
 	"/clip",
 	"/fling",
 	"/unfling",
-
-
-	
+	"/emote (ID)",
+	"/playmusic (ID)",
+	"/stopmusic",
+	"/day",
+	"/night",
+	"/gravity (number)",
+	"/nogravity",
+	"/sit",
+	"/jump",
+	"/reset",
+	"/rejoin",
 }
 
 for index, command in ipairs(commands) do
@@ -79,7 +90,6 @@ for index, command in ipairs(commands) do
 	commandLabel.LayoutOrder = index
 	commandLabel.Parent = commandsList
 end
-
 
 local mainCorner = Instance.new("UICorner")
 mainCorner.CornerRadius = UDim.new(0, 10)
@@ -172,6 +182,158 @@ local closeCorner = Instance.new("UICorner")
 closeCorner.CornerRadius = UDim.new(0, 7)
 closeCorner.Parent = closeButton
 
+local musicFrame = Instance.new("Frame")
+musicFrame.Name = "MusicFrame"
+musicFrame.Size = UDim2.new(0, 280, 0, 360)
+musicFrame.Position = UDim2.new(0, 620, 0, 0)
+musicFrame.BackgroundColor3 = Color3.fromRGB(32, 33, 36)
+musicFrame.BorderSizePixel = 0
+musicFrame.Active = true
+musicFrame.Parent = mainFrame
+
+local musicCorner = Instance.new("UICorner")
+musicCorner.CornerRadius = UDim.new(0, 10)
+musicCorner.Parent = musicFrame
+
+local musicStroke = Instance.new("UIStroke")
+musicStroke.Color = Color3.fromRGB(70, 71, 75)
+musicStroke.Thickness = 1
+musicStroke.Parent = musicFrame
+
+local musicTitleBar = Instance.new("Frame")
+musicTitleBar.Name = "TitleBar"
+musicTitleBar.Size = UDim2.new(1, 0, 0, 45)
+musicTitleBar.BackgroundColor3 = Color3.fromRGB(43, 44, 48)
+musicTitleBar.BorderSizePixel = 0
+musicTitleBar.Parent = musicFrame
+
+local musicTitleCorner = Instance.new("UICorner")
+musicTitleCorner.CornerRadius = UDim.new(0, 10)
+musicTitleCorner.Parent = musicTitleBar
+
+local musicTitleFix = Instance.new("Frame")
+musicTitleFix.Size = UDim2.new(1, 0, 0, 10)
+musicTitleFix.Position = UDim2.new(0, 0, 1, -10)
+musicTitleFix.BackgroundColor3 = Color3.fromRGB(43, 44, 48)
+musicTitleFix.BorderSizePixel = 0
+musicTitleFix.Parent = musicTitleBar
+
+local musicTitle = Instance.new("TextLabel")
+musicTitle.Size = UDim2.new(1, -30, 1, 0)
+musicTitle.Position = UDim2.new(0, 15, 0, 0)
+musicTitle.BackgroundTransparency = 1
+musicTitle.Text = "Music Player"
+musicTitle.TextColor3 = Color3.fromRGB(235, 235, 235)
+musicTitle.TextSize = 16
+musicTitle.Font = Enum.Font.GothamMedium
+musicTitle.TextXAlignment = Enum.TextXAlignment.Left
+musicTitle.Parent = musicTitleBar
+
+local musicImage = Instance.new("ImageLabel")
+musicImage.Name = "MusicImage"
+musicImage.Size = UDim2.new(0, 150, 0, 150)
+musicImage.Position = UDim2.new(0.5, -75, 0, 65)
+musicImage.BackgroundColor3 = Color3.fromRGB(25, 26, 30)
+musicImage.BorderSizePixel = 0
+musicImage.Image = ""
+musicImage.ScaleType = Enum.ScaleType.Crop
+musicImage.Parent = musicFrame
+
+local musicImageCorner = Instance.new("UICorner")
+musicImageCorner.CornerRadius = UDim.new(0, 10)
+musicImageCorner.Parent = musicImage
+
+local musicImageStroke = Instance.new("UIStroke")
+musicImageStroke.Color = Color3.fromRGB(70, 71, 75)
+musicImageStroke.Thickness = 1
+musicImageStroke.Parent = musicImage
+
+local musicName = Instance.new("TextLabel")
+musicName.Name = "MusicName"
+musicName.Size = UDim2.new(1, -30, 0, 40)
+musicName.Position = UDim2.new(0, 15, 0, 225)
+musicName.BackgroundTransparency = 1
+musicName.Text = "No music loaded"
+musicName.TextColor3 = Color3.fromRGB(235, 235, 235)
+musicName.TextSize = 14
+musicName.Font = Enum.Font.GothamMedium
+musicName.TextTruncate = Enum.TextTruncate.AtEnd
+musicName.Parent = musicFrame
+
+local musicIdBox = Instance.new("TextBox")
+musicIdBox.Name = "MusicIdBox"
+musicIdBox.Size = UDim2.new(1, -30, 0, 40)
+musicIdBox.Position = UDim2.new(0, 15, 0, 265)
+musicIdBox.BackgroundColor3 = Color3.fromRGB(39, 40, 45)
+musicIdBox.BorderSizePixel = 0
+musicIdBox.PlaceholderText = "Roblox Audio ID"
+musicIdBox.PlaceholderColor3 = Color3.fromRGB(110, 112, 120)
+musicIdBox.Text = ""
+musicIdBox.TextColor3 = Color3.fromRGB(240, 240, 240)
+musicIdBox.TextSize = 13
+musicIdBox.Font = Enum.Font.Code
+musicIdBox.ClearTextOnFocus = false
+musicIdBox.TextXAlignment = Enum.TextXAlignment.Left
+musicIdBox.Parent = musicFrame
+
+local musicIdCorner = Instance.new("UICorner")
+musicIdCorner.CornerRadius = UDim.new(0, 7)
+musicIdCorner.Parent = musicIdBox
+
+local musicIdPadding = Instance.new("UIPadding")
+musicIdPadding.PaddingLeft = UDim.new(0, 10)
+musicIdPadding.Parent = musicIdBox
+
+local loadMusicButton = Instance.new("TextButton")
+loadMusicButton.Name = "Load"
+loadMusicButton.Size = UDim2.new(0, 75, 0, 35)
+loadMusicButton.Position = UDim2.new(0, 15, 0, 312)
+loadMusicButton.BackgroundColor3 = Color3.fromRGB(65, 105, 180)
+loadMusicButton.BorderSizePixel = 0
+loadMusicButton.Text = "LOAD"
+loadMusicButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+loadMusicButton.TextSize = 11
+loadMusicButton.Font = Enum.Font.GothamBold
+loadMusicButton.AutoButtonColor = false
+loadMusicButton.Parent = musicFrame
+
+local loadMusicCorner = Instance.new("UICorner")
+loadMusicCorner.CornerRadius = UDim.new(0, 7)
+loadMusicCorner.Parent = loadMusicButton
+
+local playMusicButton = Instance.new("TextButton")
+playMusicButton.Name = "Play"
+playMusicButton.Size = UDim2.new(0, 75, 0, 35)
+playMusicButton.Position = UDim2.new(0, 100, 0, 312)
+playMusicButton.BackgroundColor3 = Color3.fromRGB(55, 120, 75)
+playMusicButton.BorderSizePixel = 0
+playMusicButton.Text = "PLAY"
+playMusicButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+playMusicButton.TextSize = 11
+playMusicButton.Font = Enum.Font.GothamBold
+playMusicButton.AutoButtonColor = false
+playMusicButton.Parent = musicFrame
+
+local playMusicCorner = Instance.new("UICorner")
+playMusicCorner.CornerRadius = UDim.new(0, 7)
+playMusicCorner.Parent = playMusicButton
+
+local stopMusicButton = Instance.new("TextButton")
+stopMusicButton.Name = "Stop"
+stopMusicButton.Size = UDim2.new(0, 75, 0, 35)
+stopMusicButton.Position = UDim2.new(0, 185, 0, 312)
+stopMusicButton.BackgroundColor3 = Color3.fromRGB(150, 55, 65)
+stopMusicButton.BorderSizePixel = 0
+stopMusicButton.Text = "STOP"
+stopMusicButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+stopMusicButton.TextSize = 11
+stopMusicButton.Font = Enum.Font.GothamBold
+stopMusicButton.AutoButtonColor = false
+stopMusicButton.Parent = musicFrame
+
+local stopMusicCorner = Instance.new("UICorner")
+stopMusicCorner.CornerRadius = UDim.new(0, 7)
+stopMusicCorner.Parent = stopMusicButton
 
 local commandBar = Instance.new("Frame")
 commandBar.Name = "CommandBar"
@@ -222,18 +384,6 @@ commandBox.TextXAlignment = Enum.TextXAlignment.Left
 commandBox.ClearTextOnFocus = false
 commandBox.ZIndex = 11
 commandBox.Parent = commandBar
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then
-		return
-	end
-
-	if (input.KeyCode == Enum.KeyCode.M or input.KeyCode == Enum.KeyCode.Semicolon) and commandBar.Visible then
-		task.wait(0.1)
-		commandBox:CaptureFocus()
-		commandBox.Text = ""
-	end
-end)
 
 local boxCorner = Instance.new("UICorner")
 boxCorner.CornerRadius = UDim.new(0, 7)
@@ -353,6 +503,7 @@ confirmButton.Parent = warning
 local confirmCorner = Instance.new("UICorner")
 confirmCorner.CornerRadius = UDim.new(0, 7)
 confirmCorner.Parent = confirmButton
+
 local flinging = false
 local flingPower = 100
 local flingConnection
@@ -364,9 +515,155 @@ local minimized = false
 local noclip = false
 local noclipConnection
 
+local flying = false
+local flySpeed = 50
+local flyConnection
+local flyVelocity
+local flyOrientation
+local flyAttachment
+
+local musicSound = Instance.new("Sound")
+musicSound.Name = "CosmoraMusic"
+musicSound.Volume = 0.5
+musicSound.Looped = true
+musicSound.Parent = gui
+
+local currentMusicId = nil
+local currentEmoteTrack = nil
+
+local function getMusicId()
+	local text = musicIdBox.Text
+	local id = text:match("%d+")
+
+	if not id then
+		return nil
+	end
+
+	return tonumber(id)
+end
+
+local function loadMusic()
+	local musicId = getMusicId()
+
+	if not musicId then
+		musicName.Text = "Invalid audio ID"
+		musicImage.Image = ""
+		currentMusicId = nil
+		return
+	end
+
+	musicName.Text = "Loading..."
+	musicImage.Image = "rbxthumb://type=Asset&id=" .. musicId .. "&w=420&h=420"
+
+	local success, result = pcall(function()
+		return MarketplaceService:GetProductInfo(musicId, Enum.InfoType.Asset)
+	end)
+
+	if success and result then
+		if result.AssetTypeId == Enum.AssetType.Audio or result.AssetTypeId == 3 then
+			musicName.Text = result.Name or "Unknown audio"
+			currentMusicId = musicId
+			musicSound.SoundId = "rbxassetid://" .. musicId
+		else
+			musicName.Text = "This is not an audio"
+			currentMusicId = nil
+			musicSound:Stop()
+		end
+	else
+		musicName.Text = "Unable to load audio"
+		currentMusicId = nil
+		musicImage.Image = ""
+		musicSound:Stop()
+	end
+end
+
+local function playMusic()
+	local musicId = currentMusicId or getMusicId()
+
+	if not musicId then
+		musicName.Text = "Load an audio first"
+		return
+	end
+
+	if currentMusicId ~= musicId then
+		loadMusic()
+		task.wait(0.2)
+	end
+
+	musicSound.SoundId = "rbxassetid://" .. musicId
+	musicSound:Play()
+end
+
+local function stopMusic()
+	musicSound:Stop()
+end
+
+local function playEmote(animationId)
+	local character = player.Character
+
+	if not character then
+		return
+	end
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+
+	if not humanoid then
+		return
+	end
+
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoid
+	end
+
+	if currentEmoteTrack then
+		pcall(function()
+			currentEmoteTrack:Stop()
+			currentEmoteTrack:Destroy()
+		end)
+
+		currentEmoteTrack = nil
+	end
+
+	local animation = Instance.new("Animation")
+	animation.AnimationId = "rbxassetid://" .. animationId
+
+	local success, track = pcall(function()
+		return animator:LoadAnimation(animation)
+	end)
+
+	if success and track then
+		currentEmoteTrack = track
+
+		local playSuccess = pcall(function()
+			track:Play()
+		end)
+
+		if not playSuccess then
+			currentEmoteTrack = nil
+			track:Destroy()
+		end
+	end
+
+	animation:Destroy()
+end
+
+loadMusicButton.MouseButton1Click:Connect(loadMusic)
+playMusicButton.MouseButton1Click:Connect(playMusic)
+stopMusicButton.MouseButton1Click:Connect(stopMusic)
+
+musicIdBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		loadMusic()
+	end
+end)
+
 local function executeCommand()
 	local text = commandBox.Text
-	local command, value = text:match("^%s*(/%S+)%s*(%-?[%d%.]*)%s*$")
+
+	local command, argument = text:match("^%s*(/%S+)%s*(.-)%s*$")
 
 	if not command then
 		return
@@ -375,7 +672,7 @@ local function executeCommand()
 	command = command:lower()
 
 	if command == "/spin" then
-		local speed = tonumber(value)
+		local speed = tonumber(argument)
 
 		if speed then
 			spinSpeed = speed
@@ -387,7 +684,7 @@ local function executeCommand()
 		spinSpeed = 0
 
 	elseif command == "/speed" then
-		local speed = tonumber(value)
+		local speed = tonumber(argument)
 
 		if speed then
 			local character = player.Character
@@ -396,10 +693,10 @@ local function executeCommand()
 			if humanoid then
 				humanoid.WalkSpeed = speed
 			end
-        end
+		end
 
 	elseif command == "/jumppower" then
-		local jp = tonumber(value)
+		local jp = tonumber(argument)
 
 		if jp then
 			local character = player.Character
@@ -410,147 +707,143 @@ local function executeCommand()
 			end
 		end
 
+	elseif command == "/fly" then
+		local speed = tonumber(argument)
 
-    elseif command == "/fly" then
-        local speed = tonumber(value)
+		if speed then
+			flySpeed = speed
+		else
+			flySpeed = 50
+		end
 
-        if speed then
-            flySpeed = speed
-        else
-            flySpeed = 50
-        end
+		flying = true
 
-        flying = true
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart")
 
-        local character = player.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and humanoid then
+			if flyConnection then
+				flyConnection:Disconnect()
+			end
 
-        if root and humanoid then
-            if flyConnection then
-                flyConnection:Disconnect()
-            end
+			if flyVelocity then
+				flyVelocity:Destroy()
+			end
 
-            if flyVelocity then
-                flyVelocity:Destroy()
-            end
+			if flyOrientation then
+				flyOrientation:Destroy()
+			end
 
-            if flyOrientation then
-                flyOrientation:Destroy()
-            end
+			if flyAttachment then
+				flyAttachment:Destroy()
+			end
 
-            if flyAttachment then
-                flyAttachment:Destroy()
-            end
+			humanoid.AutoRotate = false
 
-            humanoid.AutoRotate = false
+			flyAttachment = Instance.new("Attachment")
+			flyAttachment.Name = "FlyAttachment"
+			flyAttachment.Parent = root
 
-            flyAttachment = Instance.new("Attachment")
-            flyAttachment.Name = "FlyAttachment"
-            flyAttachment.Parent = root
+			flyVelocity = Instance.new("LinearVelocity")
+			flyVelocity.Name = "FlyVelocity"
+			flyVelocity.Attachment0 = flyAttachment
+			flyVelocity.MaxForce = math.huge
+			flyVelocity.VectorVelocity = Vector3.zero
+			flyVelocity.RelativeTo = Enum.ActuatorRelativeTo.World
+			flyVelocity.Parent = root
 
-            flyVelocity = Instance.new("LinearVelocity")
-            flyVelocity.Name = "FlyVelocity"
-            flyVelocity.Attachment0 = flyAttachment
-            flyVelocity.MaxForce = math.huge
-            flyVelocity.VectorVelocity = Vector3.zero
-            flyVelocity.RelativeTo = Enum.ActuatorRelativeTo.World
-            flyVelocity.Parent = root
+			flyOrientation = Instance.new("AlignOrientation")
+			flyOrientation.Name = "FlyOrientation"
+			flyOrientation.Attachment0 = flyAttachment
+			flyOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
+			flyOrientation.MaxTorque = math.huge
+			flyOrientation.Responsiveness = 25
+			flyOrientation.Parent = root
 
-            flyOrientation = Instance.new("AlignOrientation")
-            flyOrientation.Name = "FlyOrientation"
-            flyOrientation.Attachment0 = flyAttachment
-            flyOrientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
-            flyOrientation.MaxTorque = math.huge
-            flyOrientation.Responsiveness = 25
-            flyOrientation.Parent = root
+			flyConnection = RunService.RenderStepped:Connect(function()
+				if not flying or not root.Parent then
+					return
+				end
 
-            flyConnection = RunService.RenderStepped:Connect(function()
-                if not flying or not root.Parent then
-                    return
-                end
+				local camera = workspace.CurrentCamera
+				local cameraCFrame = camera.CFrame
 
-                local camera = workspace.CurrentCamera
-                local cameraCFrame = camera.CFrame
+				local direction = Vector3.zero
 
-                local direction = Vector3.zero
+				if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+					direction += cameraCFrame.LookVector
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then
-                    direction += cameraCFrame.LookVector
-                end
+				if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+					direction -= cameraCFrame.LookVector
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then
-                    direction -= cameraCFrame.LookVector
-                end
+				if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+					direction -= cameraCFrame.RightVector
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then
-                    direction -= cameraCFrame.RightVector
-                end
+				if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+					direction += cameraCFrame.RightVector
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then
-                    direction += cameraCFrame.RightVector
-                end
+				if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+					direction += Vector3.yAxis
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-                    direction += Vector3.yAxis
-                end
+				if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+					direction -= Vector3.yAxis
+				end
 
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-                    direction -= Vector3.yAxis
-                end
+				if direction.Magnitude > 0 then
+					direction = direction.Unit
+				end
 
-                if direction.Magnitude > 0 then
-                    direction = direction.Unit
-                end
+				flyVelocity.VectorVelocity = direction * flySpeed
 
-                flyVelocity.VectorVelocity = direction * flySpeed
+				local lookDirection = cameraCFrame.LookVector
 
-                local lookDirection = cameraCFrame.LookVector
+				if lookDirection.Magnitude > 0 then
+					flyOrientation.CFrame = CFrame.lookAt(
+						Vector3.zero,
+						lookDirection
+					)
+				end
+			end)
+		end
 
-                if lookDirection.Magnitude > 0 then
-                    flyOrientation.CFrame = CFrame.lookAt(
-                        Vector3.zero,
-                        lookDirection
-                    )
-                end
-            end)
-        end
+	elseif command == "/unfly" then
+		flying = false
 
-    elseif command == "/unfly" then
-        flying = false
+		if flyConnection then
+			flyConnection:Disconnect()
+			flyConnection = nil
+		end
 
-        if flyConnection then
-            flyConnection:Disconnect()
-            flyConnection = nil
-        end
+		if flyVelocity then
+			flyVelocity:Destroy()
+			flyVelocity = nil
+		end
 
-        if flyVelocity then
-            flyVelocity:Destroy()
-            flyVelocity = nil
-        end
+		if flyOrientation then
+			flyOrientation:Destroy()
+			flyOrientation = nil
+		end
 
-        if flyOrientation then
-            flyOrientation:Destroy()
-            flyOrientation = nil
-        end
+		if flyAttachment then
+			flyAttachment:Destroy()
+			flyAttachment = nil
+		end
 
-        if flyAttachment then
-            flyAttachment:Destroy()
-            flyAttachment = nil
-        end
+		local character = player.Character
 
-        local character = player.Character
+		if character then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
 
-        if character then
-            local humanoid = character:FindFirstChildOfClass("Humanoid")
-
-            if humanoid then
-                humanoid.AutoRotate = true
-            end
-        end
-
-
-
+			if humanoid then
+				humanoid.AutoRotate = true
+			end
+		end
 
 	elseif command == "/noclip" then
 		noclip = true
@@ -595,21 +888,18 @@ local function executeCommand()
 			end
 		end
 
-
 	elseif command == "/fling" then
-		local Players = game:GetService("Players")
-		local RunService = game:GetService("RunService")
 		local LocalPlayer = Players.LocalPlayer
 
 		local function startWalkFling(char)
 			local Root = char:WaitForChild("HumanoidRootPart")
 			local Humanoid = char:WaitForChild("Humanoid")
 
-			walkflinging = true
+			walkFlinging = true
 			Root.CanCollide = false
 
-			spawn(function()
-				while walkflinging and Root and Root.Parent and Humanoid and Humanoid.Parent do
+			task.spawn(function()
+				while walkFlinging and Root and Root.Parent and Humanoid and Humanoid.Parent do
 					RunService.Heartbeat:Wait()
 
 					local state = Humanoid:GetState()
@@ -637,10 +927,8 @@ local function executeCommand()
 			startWalkFling(LocalPlayer.Character)
 		end
 
-		LocalPlayer.CharacterAdded:Connect(startWalkFling)
-
 	elseif command == "/unfling" then
-		walkflinging = false
+		walkFlinging = false
 
 		if walkFlingConnection then
 			walkFlingConnection:Disconnect()
@@ -654,43 +942,86 @@ local function executeCommand()
 			root.CanCollide = true
 		end
 
+	elseif command == "/emote" then
+		local animationId = argument:match("%d+")
 
+		if animationId then
+			playEmote(tonumber(animationId))
+		end
 
+	elseif command == "/playmusic" then
+		local musicId = argument:match("%d+")
 
+		if musicId then
+			musicIdBox.Text = musicId
+			loadMusic()
 
+			task.wait(0.2)
 
+			if currentMusicId then
+				playMusic()
+			end
+		end
 
+	elseif command == "/stopmusic" then
+		stopMusic()
 
+	elseif command == "/day" then
+		Lighting.ClockTime = 14
 
+	elseif command == "/night" then
+		Lighting.ClockTime = 0
 
+	elseif command == "/gravity" then
+		local gravity = tonumber(argument)
 
+		if gravity then
+			workspace.Gravity = gravity
+		end
 
+	elseif command == "/nogravity" then
+		workspace.Gravity = 0
 
+	elseif command == "/sit" then
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
+		if humanoid then
+			humanoid.Sit = true
+		end
 
+	elseif command == "/jump" then
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
-    end
+		if humanoid then
+			humanoid.Jump = true
+		end
+
+	elseif command == "/reset" then
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+		if humanoid then
+			humanoid.Health = 0
+		end
+
+	elseif command == "/rejoin" then
+		TeleportService:Teleport(game.PlaceId, player)
+	end
 end
 
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then
+		return
+	end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (input.KeyCode == Enum.KeyCode.M or input.KeyCode == Enum.KeyCode.Semicolon) and commandBar.Visible then
+		task.wait(0.1)
+		commandBox:CaptureFocus()
+		commandBox.Text = ""
+	end
+end)
 
 openButton.MouseButton1Click:Connect(function()
 	commandBar.Visible = true
@@ -720,10 +1051,12 @@ minimizeButton.MouseButton1Click:Connect(function()
 	if minimized then
 		mainFrame.Size = UDim2.new(0, 600, 0, 45)
 		commandsList.Visible = false
+		musicFrame.Visible = false
 		openButton.Visible = false
 	else
 		mainFrame.Size = UDim2.new(0, 600, 0, 360)
 		commandsList.Visible = true
+		musicFrame.Visible = true
 
 		if not commandBar.Visible then
 			openButton.Visible = true
@@ -741,6 +1074,27 @@ end)
 
 confirmButton.MouseButton1Click:Connect(function()
 	spinning = false
+	flying = false
+	noclip = false
+	walkFlinging = false
+
+	if flyConnection then
+		flyConnection:Disconnect()
+	end
+
+	if noclipConnection then
+		noclipConnection:Disconnect()
+	end
+
+	musicSound:Stop()
+
+	if currentEmoteTrack then
+		pcall(function()
+			currentEmoteTrack:Stop()
+			currentEmoteTrack:Destroy()
+		end)
+	end
+
 	gui:Destroy()
 end)
 
